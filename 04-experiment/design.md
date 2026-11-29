@@ -1,7 +1,8 @@
 # Step 4 · 实验设计
 
-> 本文件是框架层（条件/样本/指标）。**NAO 执行层见 `nao-protocol.md`（分钟级时间线、行为规格、三条件对照），任务材料与台词全集见 `task-materials.md`，预注册见 `preregistration-draft.md`。**
+> 本文件是框架层（条件/样本/指标）。**NAO 执行层见 `nao-protocol.md`（分钟级时间线、行为规格、三条件对照），任务材料与台词全集见 `task-materials.md`，预注册见 `preregistration-draft.md`，差异化定位见 `differentiation-from-ccfa-top10.md`。**
 > 依据：`03-topic/topic-statement.md`（LOCKED）· brief 第 4–5 步 · UIST 范式（见 02-venue）
+> ⚠️ 引用更新（2026-11-29）：Related Work 的核心对比基准已收敛到 10 篇 CCF-A 论文（见配套仓库 `nao-robot-papers`）；本文件表格中残留的 Shamekhi'19 / DIS'26 / Hadjiantonis'24 等已降级为**背景方法引用**，不再作为直接对话对象。
 
 ## 1. 总体设计
 
