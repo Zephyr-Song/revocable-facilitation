@@ -15,7 +15,7 @@
 | 0 | **精读范文** | [`01-reading/`](01-reading/) | 4 篇深度精读（AttentiveSupport 源码级、Hadjiantonis、Gillet HRI'26、DIS'26）+ 6 篇次级合集 | ✅ 2026-11-28 |
 | 1 | **会议结构解剖** | [`02-venue/uist-anatomy.md`](02-venue/uist-anatomy.md) | UIST 规格 + 贡献类型 + 样板论文逐节解剖 + 页数预算 | ✅ 2026-11-28 |
 | 2 | **选题定稿** | [`03-topic/topic-statement.md`](03-topic/topic-statement.md) | 题目 / 3 RQ / 三贡献 / scope / 设计承诺 | ✅ LOCKED |
-| 3 | **实验设计** | [`04-experiment/design.md`](04-experiment/design.md) | 3 条件组间设计 / 任务 / 样本量 / 8 outcome 操作化 | ✅ 草案 |
+| 3 | **实验设计** | [`04-experiment/design.md`](04-experiment/design.md) + [`nao-protocol.md`](04-experiment/nao-protocol.md) + [`task-materials.md`](04-experiment/task-materials.md) | 3 条件组间 / 分钟级 session 协议 / NAO 行为规格（Naoqi 层） / 三条件对照 / 任务卡 F1–F10 / 干预台词逐字稿 / 日志-outcome 映射 | ✅ 可执行版 |
 | 4 | **预注册** | [`04-experiment/preregistration-draft.md`](04-experiment/preregistration-draft.md) | OSF 草案 + IRB 时间线 | 🔄 v0.1 |
 | 5 | **论文产出** | [`05-paper/`](05-paper/) | UIST 逐节提纲 + 摘要草稿 + **模拟结果演练**（数据 SIMULATED） | ✅ 演练版 |
 | 6 | **系统代码** | [`src/`](src/) + [`tests/`](tests/) | 权限状态机（17 测试全绿）+ 真机 NAO 门控适配层 | ✅ 可运行 |
