@@ -27,30 +27,30 @@
 
 **Week 1（12/01–12/07）**
 - [x] 建立项目目录与权限状态机 `src/permission_checker.py`
-- [x] 单元测试 17 项全绿
+- [x] 单元测试 17 项全绿（现扩至 23 项：+6 Gate 1 端到端）
 - [ ] 写 `docs/protocol-spec.md`：把四类权限、grant/challenge/revoke/restore 状态转换写成规范
-- [ ] 精读 AttentiveSupport 的 `tool_agent.py` / `gpt_config.py`（已做，见 ANALYSIS）
-- [ ] 决定 LLM 后端：gpt-4o（复现一致）vs DeepSeek/Qwen（成本与国内可达）
+- [x] 精读 AttentiveSupport 的 `tool_agent.py` / `gpt_config.py`（已做，见 ANALYSIS）
+- [x] 决定 LLM 后端：本地 Ling-3.0-tiny（llama.cpp Vulkan，7.9B MoE）跑通复现；生产可换 qwen API（见复现报告）
 
 **Week 2（12/08–12/14）**
-- [ ] 本地跑通 AttentiveSupport（Docker 优先，避免 Qt5/OSG 编译）
-- [ ] 复现 7 个示例场景，记录 robot 沉默/干预的决策日志
+- [x] 本地跑通 AttentiveSupport（免 Docker：逻辑级复现，Ling-3.0-tiny 5/6 场景一致）
+- [x] 复现示例场景，记录 robot 沉默/干预的决策日志（`reproduction_result.json`：6 场景 5/6）
 - [x] 写 `src/nao_adapter.py`：真机适配层（auto 检测 qi / pynaoqi SDK，MockNAO 离线兜底）
 - [ ] 确认你的 SDK 类型与 NAO IP：`NAO_IP=xxx python src/nao_adapter.py`（默认 mock 模式）
 - [ ] 用真机跑通最小行为：`tts.say()` + `HeadYaw` 转头（注视的机器人表达）
 
 **Week 3（12/15–12/21）**
 - [x] 把 permission_checker 接到 NAO 适配层：`GuardedNAO` 的每次 `say()`/`gaze()` 前必调 `decide()`
-- [ ] 写实验脚本：3 人围坐 + 预设对话脚本 + 机器人干预点（真机优先；拿不到真机时 mock 顶上）
-- [ ] 定义事件日志 schema（与 8 个 outcome 对齐）
-- [ ] **Gate 1**：一次端到端模拟跑通：grant → 干预 → challenge → 暂停 → restore
+- [x] 写实验脚本：干预窗口触发器 `src/intervention_trigger.py`（W1 点名邀请 / W2 总结 / W3 注视 / W4 推进，`04-experiment/nao-protocol.md` §3 时序）+ 台词整合器 `src/facilitator_agent.py`（LLM 起草 + 逐字稿兜底）；真机接入待 12 月
+- [x] 定义事件日志 schema：`permission_checker` 三级日志（public / research / private，`kind`+`visibility`+`t`+`seq`），public 流零成员标识
+- [x] **Gate 1**：端到端模拟跑通（6 项测试：grant → 干预 → 拒绝拦截 → challenge → 暂停 → restore，`tests/test_facilitator_agent.py`）
 
 ### 第 2 阶段：界面机制与设计空间（12/22–01/18，4 周）
 
 **Week 4（12/22–12/28）**
-- [ ] 实现 private participant controls（手机 Web 界面：grant/challenge/revoke/refuse）
-- [ ] 实现 shared permission display（只显示 public events，验证不泄露拒绝者）
-- [ ] 实现 unattributed written contribution 通道
+- [x] 实现 private participant controls（`src/web/control.html` + `src/server.py`：授权/私密拒绝开关/质疑/撤销/书面贡献，2s 轮询）
+- [x] 实现 shared permission display（`src/web/display.html`：只渲染 public events，服务端 `sanitize_public` + 客户端双重过滤）
+- [x] 实现 unattributed written contribution 通道（`POST /api/contribution`，公开事件不带署名）
 - [x] 招募与主持材料就绪（`04-experiment/formative/01-recruitment-and-facilitation.md`：筛选问卷/4 场脚本/知情同意/记录表）
 
 **Week 5（12/29–01/04）**

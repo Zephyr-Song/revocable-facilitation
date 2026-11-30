@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讨论助手 · 个人控制台</title>
+<style>
+  /* Participant-facing console. Dark text on light background, big touch targets. */
+  :root {
+    --ink: #1c2330;
+    --line: #d8dee9;
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --ok: #1d8a4e;
+    --bad: #c23b3b;
+    --warn: #b97a12;
+    --accent: #2b5fad;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 17px; max-width: 560px; margin: 0 auto;
+  }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  .sub { color: #5a6472; font-size: 14px; margin-bottom: 12px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  .member-row { display: flex; gap: 8px; }
+  .member-row button { flex: 1; padding: 12px 0; font-size: 17px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .member-row button.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .perm-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .perm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .perm-name { font-weight: 600; }
+  .badge { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #e8ebf2; color: #5a6472; }
+  .badge.never_granted { background: #e8ebf2; color: #5a6472; }
+  .badge.active { background: #dcf3e6; color: var(--ok); }
+  .badge.paused { background: #fbeed3; color: var(--warn); }
+  .badge.revoked { background: #f9dcdc; color: var(--bad); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.action { padding: 12px 14px; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 46px; }
+  button.action.yes { color: var(--ok); border-color: var(--ok); }
+  button.action.no { color: var(--bad); border-color: var(--bad); }
+  button.action.yes.sel, button.action.no.sel { background: currentColor; color: #fff !important; }
+  button.action:disabled { opacity: 0.4; }
+  button.toggle { width: 100%; padding: 18px 0; font-size: 19px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button.toggle.on { background: var(--ok); color: #fff; border-color: var(--ok); }
+  button.toggle.off { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .note { color: #5a6472; font-size: 13px; margin-top: 6px; }
+  textarea { width: 100%; min-height: 90px; font-size: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    background: #2b3242; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <h1>讨论助手 · 个人控制台</h1>
+  <div class="sub" id="modeNote"></div>
+
+  <section>
+    <h2>我是谁</h2>
+    <div class="member-row" id="memberRow">
+      <!-- P1 / P2 / P3 buttons are rendered by JS; selection persists in localStorage -->
+    </div>
+    <div class="note">选择后请勿中途更换。</div>
+  </section>
+
+  <section>
+    <h2>权限授权</h2>
+    <div class="note">只有所有人都同意，机器人才能使用该权限。结果公开，但不会显示谁投了什么。</div>
+    <div id="permList"></div>
+  </section>
+
+  <section>
+    <h2>关注控制</h2>
+    <button id="refusalToggle" class="toggle" onclick="toggleRefusal()"></button>
+    <div class="note">其他人看不到这个开关。关闭后机器人不会点名你，也不会注视你。</div>
+  </section>
+
+  <section>
+    <h2>质疑与撤销</h2>
+    <div class="note">质疑会暂停权限等待恢复投票；撤销会立即停止机器人相关动作，需全体重新同意才能恢复。</div>
+    <div id="ctrlList"></div>
+  </section>
+
+  <section>
+    <h2>书面贡献</h2>
+    <textarea id="contribText" placeholder="输入想对大家说的内容…"></textarea>
+    <div class="note">提交不署名，其他人只会看到内容。</div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="action" style="flex:1;" onclick="submitContribution()">提交书面贡献</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// ---- constants ----
+const PERMS = [
+  { value: "invite_contribution", label: "邀请发言" },
+  { value: "interrupt",           label: "打断" },
+  { value: "change_topic",        label: "转换话题" },
+  { value: "summarize",           label: "总结" },
+];
+const STATE_LABEL = {
+  never_granted: "未授予",
+  active: "生效中",
+  paused: "暂停中",
+  revoked: "已撤销",
+};
+const MEMBERS = ["P1", "P2", "P3"];
+
+// ---- state ----
+let me = localStorage.getItem("rfa_member") || "";
+let state = { permissions: {}, public_events: [], refusing_count: 0 };
+let priv = { votes: {}, restore_votes: {}, refusal_on: false };
+
+// ---- helpers ----
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.status);
+  return data;
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ---- member selector ----
+function renderMembers() {
+  const row = document.getElementById("memberRow");
+  row.innerHTML = "";
+  for (const m of MEMBERS) {
+    const b = document.createElement("button");
+    b.textContent = m;
+    b.className = m === me ? "sel" : "";
+    b.onclick = () => {
+      me = m;
+      localStorage.setItem("rfa_member", m);
+      renderMembers();
+      pollOnce();
+    };
+    row.appendChild(b);
+  }
+}
+
+// ---- rendering ----
+function render() {
+  const list = document.getElementById("permList");
+  list.innerHTML = "";
+  for (const p of PERMS) {
+    const st = state.permissions[p.value] || "never_granted";
+    const myVote = priv.votes ? priv.votes[p.value] : null;
+    const card = document.createElement("div");
+    card.className = "perm-card";
+
+    const head = document.createElement("div");
+    head.className = "perm-head";
+    head.innerHTML = '<span class="perm-name">' + p.label + '</span>' +
+      '<span class="badge ' + st + '">' + STATE_LABEL[st] + '</span>';
+    card.appendChild(head);
+
+    // Grant vote buttons (visible unless already ACTIVE).
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    if (st !== "active") {
+      const yes = document.createElement("button");
+      yes.className = "action yes" + (myVote === true ? " sel" : "");
+      yes.textContent = myVote === true ? "已同意" : "同意";
+      yes.onclick = () => vote(p.value, true);
+      const no = document.createElement("button");
+      no.className = "action no" + (myVote === false ? " sel" : "");
+      no.textContent = myVote === false ? "已不同意" : "不同意";
+      no.onclick = () => vote(p.value, false);
+      row.appendChild(yes);
+      row.appendChild(no);
+    }
+    // Restore vote buttons after challenge / revoke.
+    if (st === "paused" || st === "revoked") {
+      const myRestore = priv.restore_votes ? priv.restore_votes[p.value] : null;
+      const rb = document.createElement("button");
+      rb.className = "action yes" + (myRestore === true ? " sel" : "");
+      rb.textContent = myRestore === true ? "已投票恢复" : "恢复投票（同意恢复）";
+      rb.onclick = () => restoreVote(p.value);
+      row.appendChild(rb);
+    }
+    if (row.children.length) card.appendChild(row);
+    list.appendChild(card);
+  }
+
+  // Refusal toggle: private, never shown to others.
+  const tg = document.getElementById("refusalToggle");
+  tg.textContent = priv.refusal_on ? "接受机器人点名/注视：开（点击关闭）"
+                                   : "接受机器人点名/注视：关（点击打开）";
+  tg.className = "toggle " + (priv.refusal_on ? "on" : "off");
+
+  // Challenge / revoke controls, enabled only while ACTIVE.
+  const ctrls = document.getElementById("ctrlList");
+  ctrls.innerHTML = "";
+  for (const p of PERMS) {
+    const st = state.permissions[p.value] || "never_granted";
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    row.style.marginBottom = "8px";
+    const label = document.createElement("span");
+    label.className = "perm-name";
+    label.style.flexBasis = "100%";
+    label.textContent = p.label;
+    row.appendChild(label);
+    const ch = document.createElement("button");
+    ch.className = "action";
+    ch.textContent = "质疑";
+    ch.disabled = st !== "active";
+    ch.onclick = () => challenge(p.value);
+    const rv = document.createElement("button");
+    rv.className = "action no";
+    rv.textContent = "撤销";
+    rv.disabled = st !== "active";
+    rv.onclick = () => revoke(p.value);
+    row.appendChild(ch);
+    row.appendChild(rv);
+    ctrls.appendChild(row);
+  }
+
+  document.getElementById("modeNote").textContent =
+    state.mode === "checker_only" ? "（独立模式：仅权限门控在运行）" : "";
+}
+
+// ---- actions ----
+async function vote(perm, approve) {
+  try {
+    await api("/api/vote", { member: me, permission: perm, approve });
+    toast(approve ? "已投同意" : "已投不同意");
+    await pollOnce();
+  } catch (e) { toast("失败：" + e.message); }
+}
+async function restoreVote(perm) {
+  try {
+    await api("/api/restore", { member: me, permission: perm, approve: true });
+    toast("已投恢复同意");
+    await pollOnce();
+  } catch (e) { toast("失败：" + e.message); }
+}
+async function toggleRefusal() {
+  try {
+    const next = !priv.refusal_on;
+    await api("/api/refusal", { member: me, on: next });
+    await pollOnce();
+  } catch (e) { toast("失败：" + e.message); }
+}
+async function challenge(perm) {
+  try {
+    await api("/api/challenge", { member: me, permission: perm });
+    toast("已质疑，等待恢复投票");
+    await pollOnce();
+  } catch (e) { toast("失败：" + e.message); }
+}
+async function revoke(perm) {
+  try {
+    await api("/api/revoke", { member: me, permission: perm });
+    toast("已撤销该权限");
+    await pollOnce();
+  } catch (e) { toast("失败：" + e.message); }
+}
+async function submitContribution() {
+  const text = document.getElementById("contribText").value.trim();
+  if (!text) { toast("请先输入内容"); return; }
+  try {
+    await api("/api/contribution", { member: me, text });
+    document.getElementById("contribText").value = "";
+    toast("已提交（不署名）");
+  } catch (e) { toast("失败：" + e.message); }
+}
+
+// ---- polling (2s) ----
+async function pollOnce() {
+  try {
+    const [s, p] = await Promise.all([
+      api("/api/state"),
+      me ? api("/api/private/" + encodeURIComponent(me)) : Promise.resolve(priv),
+    ]);
+    state = s;
+    priv = p;
+    render();
+  } catch (e) { /* server briefly unreachable: keep last state */ }
+}
+renderMembers();
+pollOnce();
+setInterval(pollOnce, 2000);
+</script>
+</body>
+</html>

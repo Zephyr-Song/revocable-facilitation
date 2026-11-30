@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共享权限显示器</title>
+<style>
+  /* Wall display: large fonts, read from across the room. */
+  :root {
+    --ink: #1c2330;
+    --line: #d8dee9;
+    --bg: #f6f7fb;
+    --ok: #1d8a4e;
+    --bad: #c23b3b;
+    --warn: #b97a12;
+    --muted: #5a6472;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  h1 { font-size: 34px; margin: 0 0 18px; text-align: center; }
+  #badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .badge-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; text-align: center;
+  }
+  .badge-card .name { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .state { font-size: 26px; font-weight: 700; padding: 10px 18px; border-radius: 999px; display: inline-block; background: #e8ebf2; color: var(--muted); }
+  .state.active { background: #dcf3e6; color: var(--ok); }
+  .state.paused { background: #fbeed3; color: var(--warn); }
+  .state.revoked { background: #f9dcdc; color: var(--bad); }
+  #feed {
+    flex: 1; margin-top: 20px; background: #fff; border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px; overflow-y: auto;
+  }
+  #feed h2 { font-size: 22px; margin: 0 0 12px; color: var(--muted); }
+  .event { font-size: 22px; padding: 8px 0; border-bottom: 1px solid #eef1f6; }
+  .event:last-child { border-bottom: none; }
+  .event .time { color: var(--muted); font-size: 16px; margin-right: 10px; }
+  footer { margin-top: 16px; text-align: center; font-size: 18px; color: var(--muted); }
+  #t2bar { text-align: center; margin-bottom: 14px; }
+  #t2bar button {
+    font-size: 18px; padding: 10px 22px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  #t2bar button:disabled { opacity: 0.4; cursor: default; }
+  #t2bar .t2note { font-size: 14px; color: var(--muted); margin-left: 10px; }
+</style>
+</head>
+<body>
+  <h1>机器人权限状态</h1>
+  <div id="t2bar">
+    <button id="t2btn" onclick="startT2()">开始 T2 计时</button>
+    <span class="t2note" id="t2note">W1 2分30秒 · W2 5分 · W3 8分 · W4 12分（从点击时刻起算）</span>
+  </div>
+  <div id="badges"></div>
+  <div id="feed">
+    <h2>动态</h2>
+    <div id="events"></div>
+  </div>
+  <footer>个人拒绝永远不会显示在这里</footer>
+
+<script>
+// Wall display polls the public state only. Defense in depth: any event
+// carrying a member identifier is dropped client-side as well.
+const PERMS = [
+  { value: "invite_contribution", label: "邀请发言" },
+  { value: "interrupt",           label: "打断" },
+  { value: "change_topic",        label: "转换话题" },
+  { value: "summarize",           label: "总结" },
+];
+const STATE_LABEL = {
+  never_granted: "未授予",
+  active: "生效中",
+  paused: "暂停中",
+  revoked: "已撤销",
+};
+const LABEL = Object.fromEntries(PERMS.map(p => [p.value, p.label]));
+const KIND_TEXT = {
+  grant:                 p => '权限「' + LABEL[p.permission] + '」已获全体同意',
+  challenge:             p => '权限「' + LABEL[p.permission] + '」已暂停，等待恢复投票',
+  revoke:                p => '权限「' + LABEL[p.permission] + '」已被撤销',
+  restore:               p => '权限「' + LABEL[p.permission] + '」已恢复',
+  intervention:          p => '机器人正在：' + LABEL[p.permission],
+  intervention_complete: p => '机器人完成了' + LABEL[p.permission],
+  queue_cleared:         p => '排队的机器人动作已全部取消',
+  written_contribution:  p => '收到一条书面贡献：' + (p.text || ''),
+};
+
+function fmtTime(t) {
+  if (typeof t !== "number") return "";
+  const d = new Date(t * 1000);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const ss = String(d.getSeconds()).padStart(2, "0");
+  return hh + ":" + mm + ":" + ss;
+}
+
+function render(state) {
+  const badges = document.getElementById("badges");
+  badges.innerHTML = "";
+  for (const p of PERMS) {
+    const st = state.permissions[p.value] || "never_granted";
+    const card = document.createElement("div");
+    card.className = "badge-card";
+    card.innerHTML = '<div class="name">' + p.label + '</div>' +
+      '<div class="state ' + st + '">' + STATE_LABEL[st] + '</div>';
+    badges.appendChild(card);
+  }
+
+  const box = document.getElementById("events");
+  box.innerHTML = "";
+  const events = (state.public_events || [])
+    .filter(e => e && !("member" in e)); // client-side privacy filter
+  for (const e of events.slice().reverse()) {
+    const fn = KIND_TEXT[e.kind];
+    if (!fn) continue; // unknown kinds are never rendered
+    const div = document.createElement("div");
+    div.className = "event";
+    div.innerHTML = '<span class="time">' + fmtTime(e.t) + '</span>' +
+      '<span></span>';
+    div.lastElementChild.textContent = fn(e);
+    box.appendChild(div);
+  }
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/api/state");
+    if (res.ok) render(await res.json());
+  } catch (e) { /* keep last frame on transient errors */ }
+}
+
+// Experimenter-only: starts the intervention clock (W1..W4) from now.
+async function startT2() {
+  const btn = document.getElementById("t2btn");
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/t2", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById("t2note").textContent =
+        "T2 已开始：W1 +150s · W2 +300s · W3 +480s · W4 +720s";
+    } else {
+      document.getElementById("t2note").textContent = "启动失败：" + (data.error || "未知错误");
+      btn.disabled = false;
+    }
+  } catch (e) {
+    document.getElementById("t2note").textContent = "启动失败：" + e;
+    btn.disabled = false;
+  }
+}
+poll();
+setInterval(poll, 2000);
+</script>
+</body>
+</html>
