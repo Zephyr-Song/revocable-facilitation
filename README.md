@@ -58,7 +58,7 @@ NAO_IP=192.168.1.100 python src/nao_adapter.py   # 真机（默认 mock）
 ## 近期里程碑
 
 - [x] 2026-11-28：全流程骨架入库（精读 → 结构 → 选题 → 实验 → 论文演练）
-- [x] 2026-11-30：AttentiveSupport 复现尝试 —— 核心决策 prompt 已搬入可运行框架，**框架验证 6/6 通过**；完整论文级复现卡在缺 gpt-4o key（详见 [`01-reading/06-attentive-support-reproduction-attempt.md`](01-reading/06-attentive-support-reproduction-attempt.md)）
+- [x] 2026-11-30：AttentiveSupport 复现成功（逻辑层）—— 用本地 Ling-3.0-tiny（7.9B MoE）驱动原仓库决策 prompt + 确定性门控，6 个论文情境场景 **5/6 一致**（稳定两次）；框架 oracle 验证 6/6。唯一失败场景恰是"该沉默时干预"的 attentive 判据。非严格论文级复现（缺 gpt-4o + 真 Smile）（详见 [`01-reading/06-attentive-support-reproduction-attempt.md`](01-reading/06-attentive-support-reproduction-attempt.md)）
 - [ ] 2026-12：拿到可用 LLM key 后完成 AttentiveSupport 端到端复现 + 真机 grant→challenge→restore
 - [ ] 2027-01：formative co-design 4 场 → 匿名拒绝设计空间定稿
 - [ ] 2027-02：IRB + OSF 锁定 + pilot 3 组

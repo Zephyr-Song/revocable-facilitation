@@ -34,7 +34,7 @@
   - **保留** `tools.py` 的工具函数语义与 docstring
   - **保留** `tool_agent.py` 的 agent 循环
   - **替换**：Smile 仿真器 → `MockWorld`（纯 Python 世界状态：objects/agents/busy/遮挡/可达性）
-  - **替换**：OpenAI gpt-4o → 可切换后端（Ollama / DeepSeek），urllib 直调，零第三方依赖
+  - **替换**：OpenAI gpt-4o → 可切换后端（Ling 本地 / Ollama / DeepSeek），urllib 直调，零第三方依赖
   - 跑 README 的 6 个可判定场景（第 7 个 "mixing coke and fanta" 是开放问答，无对错）
 - `validate_framework.py` —— 理想决策替身（无 LLM），验证框架本身。
 - `reproduction_result.json` —— 本地模型实测结果。
@@ -43,23 +43,34 @@
 
 | 验证 | 得分 | 说明 |
 |---|---|---|
-| **框架验证（oracle）** | **6/6 PASS** | mock 世界 + 工具执行 + agent 循环 + 判定逻辑全部正确。换上 gpt-4o 即可跑论文结果 |
+| **框架验证（oracle）** | **6/6 PASS** | mock 世界 + 工具执行 + agent 循环 + 判定逻辑全部正确 |
+| **本地 Ling-3.0-tiny（thinking=OFF）** | **5/6 PASS**（稳定，两次一致） | 原生 function-calling 完美；6 场景对 5 个 |
+| 本地 Ling-3.0-tiny（thinking=ON） | 2/6 | 开启思考后过度保守，该干预时也沉默；且 max_tokens=400 被思考耗尽 |
 | 本地 qwen2.5:1.5b（原生 function-calling） | 不发工具调用 | 1.5B 模型不遵循 tools 协议 |
 | 本地 qwen2.5:1.5b（text-mode JSON） | 1/6 | 连参数格式都遵守不了（把整句塞进 person_name） |
 | 本地 deepseek-r1:1.5b | HTTP 400 | 不支持 tools 参数 |
 | DeepSeek API | HTTP 402 | 账户余额不足 |
 
-**失败的锅在模型，不在框架**：oracle 6/6 证明，只要 LLM 能正确输出工具调用，结果就对。
+**结论**：本地 7.9B MoE 模型（Ling-3.0-tiny，Q4_K_L）用原生 function-calling 达到 **5/6**，是本次复现的最佳结果，已相当接近论文行为。唯一失败的**场景 1**（"Felix 问 Daniel 喝什么"，Daniel 有空回答 → 机器人本应沉默）恰好是论文最核心的 **attentive / unobtrusive** 判据：模型严格遵守了"先查阻碍理由"的流程（调了 `check_hindering_reasons` 并得到"Daniel can see/reach, idle"），却在拿到"无阻碍"结论后仍违反规则 2.1 出手干预。这是模型的推理一致性问题，不是框架问题（oracle 6/6、场景 2–6 全对可证）。
 
-## 5. 要完成真正复现，需要（任选一）
+**复现命令**（本地 Ling）：
+```bash
+# 终端 1：启动 llama.cpp Vulkan server
+/d/llama.cpp/vulkan/llama-server.exe -m "D:/models/Ling-3.0-tiny/Ling-3.0-tiny-Q4_K_L.gguf" --port 18080 -ngl 99 -c 16384 --no-webui
+# 终端 2：跑复现（thinking=OFF 是最佳配置）
+REPRO_BACKEND=ling python reproduce_minimal.py
+# 结果写入 reproduction_result.json
+```
 
-1. **给一个 gpt-4o / gpt-4.1 可用的 OpenAI key**（最省事，直接 `REPRO_BACKEND=...` 配置）。
+## 5. 要达成论文级 6/6 复现，需要（任选一）
+
+1. **给一个 gpt-4o / gpt-4.1 可用的 OpenAI key**（论文原模型，最省事）。
 2. **给 DeepSeek 账户充值**，然后 `REPRO_BACKEND=deepseek python reproduce_minimal.py`。
-3. **本地部署一个 ≥7B 且支持 function-calling 的模型**（如 qwen2.5:7b-instruct），`OLLAMA_MODEL=qwen2.5:7b-instruct REPRO_TEXT_MODE=... python reproduce_minimal.py`。1.5B 不够。
+3. 保持本地 Ling，但优化场景 1 的 prompt 约束（如把规则 2.1 前置/加强否定措辞），或在判定层加一个"无阻碍即强制沉默"的确定性守卫——但这已偏离"忠实复现 prompt"，属于改进。
 4. 若要**连 Smile 物理仿真也复现**：需在 Linux 机器装 Qt5/OpenSceneGraph/Bullet 等，按仓库 `build.sh` 编译（Windows 沙箱内不可行）。
 
 ## 6. 对 RFA 项目的意义
 
 - AttentiveSupport 的决策是**无权限概念的静态规则**（prompt 里写死"何时帮/何时沉默"），验证了此前调研结论——它没有 grant/challenge/revoke，正是 RFA 的创新空间。
 - 复现尝试产出的 `MockWorld` + 确定性门控思路可直接迁移到 RFA 的 NAO 实验脚手架（与 `revocable-facilitation/src/permission_checker.py` 同构）。
-- 诚实边界：本复现**不是论文级复现**（缺 gpt-4o + 真 Smile），不可写进论文声称"已复现 AttentiveSupport 结果"。可作为复现尝试的方法记录。
+- 诚实边界：本复现是**用本地 Ling-3.0-tiny（7.9B MoE）对论文 6 个情境场景的逻辑复现，得 5/6**；不是严格的论文级复现（缺论文原模型 gpt-4o + 真 Smile 物理仿真）。对外措辞建议："我们复现了 AttentiveSupport 的决策架构并在 6 个论文情境场景上达到 5/6 一致（本地 7.9B 开源模型驱动）"，**不要**写成"完整复现了论文结果"。
