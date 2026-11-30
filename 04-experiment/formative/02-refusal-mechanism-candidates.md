@@ -87,7 +87,7 @@ Gaze hold (0.4-1.2 s); whether the sweep lands on the target or stops 10 degrees
 
 ### Comprehension risk
 
-Participants may think a dropped action will be retried later (it will not; `decide()` is re-evaluated per action and `revoke()` explicitly forbids auto-resumption), or that the robot "noticed" them and therefore knows who refused. The packet must clarify that the drop is per-action and that the gate does not identify the refuser to the group.
+Participants may think a dropped action will be retried later (it will not; `decide()` is per-action and `revoke()` forbids auto-resumption), or that the robot "noticed" them. The packet must clarify that the drop is per-action and the gate does not identify the refuser to the group.
 
 ### RQ mapping
 
@@ -174,7 +174,7 @@ Open prompts (record verbatim, do not summarize into findings during the session
 
 ## 6. Ethical guardrail (binding for all three mechanisms)
 
-1. **No mechanism may make the robot lie about a factual matter.** The robot must never state or imply that a participant refused, was absent, was silent, or disagreed, and must never describe the state of the permission gate unless a truthful public event exists to support it.
+1. **No mechanism may make the robot lie about a factual matter.** It must never state or imply that a participant refused, was absent, was silent, or disagreed, and must not describe the gate's state unless a truthful public event supports it.
 2. **No mechanism may fabricate, paraphrase, or imply a participant's words or stance.** Mechanism DR's general prompt must be content-free with respect to every member: it must not quote, summarize, or allude to anything a refusing member wrote or said. The substituted script is pre-approved and used independently of refusal status.
 3. **Public contributions are unattributed.** `submit_written_contribution()` writes `member` only to the private event; the public event contains `text` alone. This must not be weakened.
 4. **Refusals are never rendered publicly.** The `refusal` and `refusal_cleared` events stay at `visibility="private"`; the research `decision` event stays at `visibility="research"`. No public UI element, TTS line, or robot posture may be added to announce a refusal. Silence and a general prompt are permissible withholdings of attention, not fabrications.

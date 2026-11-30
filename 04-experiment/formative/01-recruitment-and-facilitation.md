@@ -16,9 +16,9 @@
 
 ### 1.1 What these sessions are for
 
-These four sessions have a single deliverable: **a design space of anonymous-refusal interaction mechanisms** for a robot facilitator. We enumerate and position the ways an individual can decline the robot's public attention (being named, gazed at, or invited to speak) *without others learning who declined*. The design space is a matrix of mechanism families (private toggle, covert gesture, silent queue-drop/degraded response) crossed with two expected-central axes: **visibility to co-participants** and **perceived control/agency**, plus emergent secondary axes (discoverability, effort, social risk).
+These four sessions have a single deliverable: **a design space of anonymous-refusal interaction mechanisms** for a robot facilitator. We enumerate and position the ways an individual can decline the robot's public attention (being named, gazed at, or invited to speak) *without others learning who declined*. The design space is a matrix of mechanism families crossed with two expected-central axes: **visibility to co-participants** and **perceived control/agency**, plus emergent secondary axes (discoverability, effort, social risk). The three candidate mechanisms are **PT (Private Toggle)**, **SD (Silent-Queue Drop)**, and **DR (Degraded Response without explicit refusal)** — the canonical names used throughout `02-refusal-mechanism-candidates.md`, `03-design-space-and-coding.md`, and `04-lowfi-prototype-kit.md`. Use these labels in all session notes.
 
-This design space is Contribution 1 of the paper and feeds the Week 8 prototype freeze and the three-condition experiment in `design.md`. Sessions follow the Week 4–7 schedule in `PLAN.md`: prototypes are built in Week 4, three candidate mechanisms are low-fi prototyped in Week 5, Sessions 1–2 run in Week 6 with an interface iteration, and Sessions 3–4 run in Week 7, closing with a stable design space (Gate 2).
+This design space is Contribution 1 and feeds the Week 8 prototype freeze and the experiment in `design.md`. Per `PLAN.md`: prototypes built Week 4, three mechanisms low-fi prototyped Week 5, Sessions 1–2 in Week 6 with an iteration, Sessions 3–4 in Week 7, closing with a stable design space (Gate 2).
 
 ### 1.2 What these sessions are explicitly NOT
 
@@ -38,7 +38,7 @@ Claims like "participants preferred X" would be findings and are prohibited unti
 
 Four sessions, **3–4 participants each**, recruited as intact or semi-intact groups. Target **14 analyzed** (two sessions of 3, two of 4), recruiting **16 plus 2 on-call reserves** for no-shows; final N: `[to be filled]`.
 
-Two populations are **deliberately over-sampled**, because the design problem concerns people who cannot easily refuse public attention in front of others:
+Two populations are **deliberately over-sampled**, since the problem concerns people who cannot easily refuse public attention in front of others:
 
 1. **Quieter / less-talkative individuals** — those who self-identify as speaking less in group discussions, or are observed by peers to contribute less.
 2. **Members with differing status or power** — at least one axis of asymmetry per session (senior/junior, supervisor/subordinate, or native/non-native speaker). We aim for **at least two sessions with a status-asymmetric pair** and at least one with a native/non-native pair. Anonymous refusal matters most where declining a high-status person's invitation carries social cost.
@@ -56,7 +56,7 @@ The instrument surfaces target characteristics **without telling people they are
 5. (*) "In most of my group settings, there is someone whose opinion I defer to." (1–5)
 6. "I am comfortable using a smartphone app during a discussion." (1–5, filler)
 7. (*) "I have worked or studied in a setting where one person had authority over others in the group." (Yes / No / Prefer not to say)
-8. (*) "Which best describes the languages you use in group discussions here?" (Only one language I am fully comfortable in / A language I use daily but is not my first / Mix of languages / Prefer not to say)
+8. (*) "Which best describes the languages you use in group discussions here?" (Only one I'm fully comfortable in / One I use daily but isn't my first / Mix / Prefer not to say)
 
 Scoring is deliberately coarse and used only for **stratified assignment**, never reported as a participant attribute. Rules: (a) a score ≥4 on item 1 or 3 flags a "lower-talkativeness" candidate; (b) a Yes on item 7 or a non-first-language response on item 8 supports a "status/language asymmetry" pairing; (c) each session must contain at least one (a)-flagged participant, and at least one session a (b)-flagged pair. Counts achieved: `[to be filled]`.
 
@@ -83,7 +83,7 @@ Compensation is **for time and attendance, not opinions**, and is equal regardle
 
 ### 3.1 IRB dependency
 
-**All sessions are conditional on IRB approval.** The protocol, screening questionnaire, consent form, debrief template, and storage plan here form the application materials (target submission Week 8, approval on the critical path in Week 11). No recruitment, recording, or data collection may begin before approval. IRB protocol ID and approval date: `[to be filled]`. Changes to §2.2 items, §4 timing, or §3.2 wording require an amendment.
+**All sessions are conditional on IRB approval.** The protocol, questionnaire, consent form, debrief template, and storage plan here form the application materials (target submission Week 8, approval on the critical path Week 11). No recruitment, recording, or data collection before approval. IRB protocol ID and approval date: `[to be filled]`. Changes to §2.2, §4 timing, or §3.2 wording require an amendment.
 
 ### 3.2 Informed-consent essentials
 
@@ -110,12 +110,12 @@ Master schedule. Segments are fixed; total = 75 min. The note-taker and facilita
 |---|---|---|---|
 | 0:00–0:08 | Welcome & consent | Facilitator welcomes, confirms recording verbally, restates anonymity and withdrawal; participants complete badge/ID code. Consent reconfirmed on record. | Signed consent, ID codes |
 | 0:08–0:20 | Warm-up: robot facilitation scenarios | 2 short printed-card scenarios (robot inviting a quiet member; robot summarizing over an objection); open discussion of what felt uncomfortable. No prototypes yet. | Warm-up notes, vocabulary |
-| 0:20–0:35 | Walkthrough of three low-fi refusal mechanisms | Demo paper/HTML prototypes of M1 private toggle, M2 covert gesture, M3 silent queue-drop/degraded response; fixed rotating order (Latin square across sessions); think-aloud invited. | Comprehension breakdowns |
+| 0:20–0:35 | Walkthrough of three low-fi refusal mechanisms | Demo paper prototypes of **PT (private toggle)**, **SD (silent-queue drop)**, **DR (degraded response)** — see `04-lowfi-prototype-kit.md` cards B1/B2/B3; fixed rotating order (Latin square across sessions, see kit §7); think-aloud invited. | Comprehension breakdowns |
 | 0:35–0:56 | Open co-design discussion | Participants propose modifications, new mechanisms, boundary cases; facilitator probes quieter participants and status dynamics (§5.3). | Design proposals |
 | 0:56–1:08 | Prioritization exercise | 3 private dot-votes plus one "must-have" card each; reveal tally; ≤2 min justification per top item. | Ranked mechanism list |
 | 1:08–1:15 | Wrap-up & debrief | Facilitator summarizes, debrief template (§6.3) administered, compensation distributed, questions. | Debrief forms |
 
-Session-specific order assignment: S1 `[to be filled]`, S2 `[to be filled]`, S3 `[to be filled]`, S4 `[to be filled]`. Actual start/end times: `[to be filled]`.
+Order assignment: S1/S2/S3/S4 `[to be filled]`. Actual start/end times: `[to be filled]`.
 
 ---
 
@@ -173,7 +173,7 @@ If a participant appears exposed, upset, or implicitly "outed" (e.g., "I know it
 
 ### 6.1 What the note-taker records
 
-The note-taker (separate from the lead facilitator) keeps a structured log coded by `P##-S#`, never by name.
+The note-taker (distinct from the lead) keeps a structured log coded by `P##-S#`, never by name.
 
 | Field | Content | Current value |
 |---|---|---|
@@ -197,14 +197,14 @@ Transcripts are de-identified by code. Only coded design proposals and comprehen
 > Participant code: `[to be filled]` · Session: `[to be filled]` · Date: `[to be filled]`
 >
 > 1. In one sentence, what do you think the "private refusal" ideas were trying to do? `[to be filled]`
-> 2. Which of the three ideas was clearest to you, and why? `[to be filled]`
-> 3. Was any moment uncomfortable or confusing? (You can write privately; no name needed.) `[to be filled]`
+> 2. Which idea was clearest, and why? `[to be filled]`
+> 3. Any moment uncomfortable or confusing? (Write privately; no name needed.) `[to be filled]`
 > 4. Did you feel your view could be shared without other people knowing it was yours? `[to be filled]`
 > 5. Anything you want removed from the recording or not used? `[to be filled]`
-> 6. Contact for follow-up / questions: `[to be filled]`
+> 6. Follow-up contact: `[to be filled]`
 >
-> Researcher signature confirming debrief delivered: `[to be filled]`
+> Researcher signature (debrief delivered): `[to be filled]`
 
 ---
 
-*End of protocol draft. All `[to be filled]` fields are intentionally blank: no findings, preferences, or outcomes are asserted in this document.*
+*End of draft. All `[to be filled]` fields are intentionally blank; no findings or outcomes are asserted.*

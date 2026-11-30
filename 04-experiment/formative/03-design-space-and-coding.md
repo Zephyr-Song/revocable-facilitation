@@ -100,15 +100,25 @@ For traceability between the design space and the system, record which
 
 | Mechanism | Decision path | DenyReason when effective | Public event | Private / research event |
 |---|---|---|---|---|
-| Private toggle | `decide()` → individual-refusal branch (named prompt / directed gaze) | `INDIVIDUAL_REFUSAL` | none | `refusal` (private) |
-| Silent-queue drop | `decide()` → target-refused branch, then `enqueue()`/`queue_cleared()` | `TARGET_REFUSED` | `queue_cleared` shows dropped count only (`dropped`, `reason`), never member | `refusal` (private) |
-| Degraded response | `decide()` denies named form; robot re-issues unaddressed form | `INDIVIDUAL_REFUSAL` | robot's reformulated utterance only | `refusal` (private) |
+| Private toggle (PT) | `record_refusal()` → `_refusals`; `decide()` → explicit-target branch | `TARGET_REFUSED` | none | `refusal` (private); research `decision{reason="target_refused"}` |
+| Silent-queue drop (SD) | `decide()` → individual-refusal branch (directed gaze, no explicit target) | `INDIVIDUAL_REFUSAL` | none — **current code does NOT emit `queue_cleared` for a refusal** | `refusal` (private); research `decision{reason="individual_refusal"}`; HeadYaw drop evidenced on video |
+| Degraded response (DR) | `decide()` denies named form; robot re-issues `target=None` form that `decide()` ALLOWs | `INDIVIDUAL_REFUSAL` | reformulated utterance: `intervention` + `intervention_complete` | `refusal` (private) |
 
-> Verification checkpoint before writing this into the paper: confirm the
-> exact `queue_cleared` payload fields and that no `member` identifier ever
-> reaches the public stream. Run `python -m unittest discover -s tests` and
-> inspect `public_events()` after a refusal; the design-space claim depends on
-> this property.
+> **Accuracy note (verified 2026-11-30 against `src/permission_checker.py`).**
+> `queue_cleared{dropped, reason}` is emitted **only** by `_clear_queue()`,
+> which is called from `revoke()` / `challenge()` via `_pause_interventions()` —
+> it is a *collective authority* event, **not** an individual-refusal event.
+> Emitting it for a silent drop would be auditable but would publicly signal
+> that an intervention was aborted, breaking anonymity. Therefore the SD row
+> above correctly records **no public event**; a private `queue_drop` event is
+> a **proposed extension**, not current behavior. This distinction is spelled
+> out in `02-refusal-mechanism-candidates.md` §2, step 4.
+>
+> Verification checkpoint before writing this into the paper: run
+> `python -m unittest discover -s tests`, inspect `public_events()` after a
+> refusal (must be empty for that intervention window), and confirm no
+> `member` identifier reaches the public stream. The anonymity claim depends
+> on this property.
 
 ---
 
