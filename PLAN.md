@@ -51,21 +51,23 @@
 - [ ] 实现 private participant controls（手机 Web 界面：grant/challenge/revoke/refuse）
 - [ ] 实现 shared permission display（只显示 public events，验证不泄露拒绝者）
 - [ ] 实现 unattributed written contribution 通道
+- [x] 招募与主持材料就绪（`04-experiment/formative/01-recruitment-and-facilitation.md`：筛选问卷/4 场脚本/知情同意/记录表）
 
 **Week 5（12/29–01/04）**
-- [ ] 设计"匿名拒绝"的 3 种交互方案（例：private toggle / 手势 / 延迟队列静默丢弃）
-- [ ] 做低低保真原型（Figma 或 HTML），准备 formative session 材料
+- [x] "匿名拒绝"的 3 种交互方案规格就绪（`02-refusal-mechanism-candidates.md`：PT/SD/DR，逐行对齐 `permission_checker.py`）
+- [x] 低保真原型套件就绪（`04-lowfi-prototype-kit.md`：情境卡/刺激卡/手机与共享显示 mock/对比表/重画纸/反向平衡顺序）
+- [x] 设计空间表骨架 + 定性编码方案就绪（`03-design-space-and-coding.md`：3 轴/机制×轴矩阵/11 个编码/决策日志/Gate 2 标准）
 - [ ] IRB 申请材料初稿（复用 SafeBARS 的模板）
 
 **Week 6（01/05–01/11）**
-- [ ] Formative session 1–2（每组 3–4 人，刻意纳入安静者 / 不同地位）
-- [ ] 记录参与者对权限界面的理解障碍
-- [ ] 迭代界面
+- [ ] Formative session 1–2（每组 3–4 人，刻意纳入安静者 / 不同地位）— 材料见 `formative/`
+- [ ] 用 `03-design-space-and-coding.md` 的 codebook 记录理解障碍、地位动态
+- [ ] 迭代界面（决策写入 §6 Design decision log）
 
 **Week 7（01/12–01/18）**
 - [ ] Formative session 3–4
-- [ ] 产出**设计空间表**（权限 × 表达方式 × 可见性），这是 UIST 论文的关键工件
-- [ ] **Gate 2**：设计空间稳定，匿名拒绝机制有明确推荐方案
+- [ ] 从真实数据填写**设计空间表**（权限 × 表达方式 × 可见性）——UIST 论文关键工件，模板已备
+- [ ] **Gate 2**：设计空间稳定，匿名拒绝机制有明确推荐方案（标准见 `03-...md` §7）
 
 ### 第 3 阶段：Pilot + 预注册（01/19–02/15，4 周）
 

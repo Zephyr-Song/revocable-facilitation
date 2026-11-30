@@ -16,6 +16,7 @@
 | 1 | **会议结构解剖** | [`02-venue/uist-anatomy.md`](02-venue/uist-anatomy.md) | UIST 规格 + 贡献类型 + 样板论文逐节解剖 + 页数预算 | ✅ 2026-11-28 |
 | 2 | **选题定稿** | [`03-topic/topic-statement.md`](03-topic/topic-statement.md) | 题目 / 3 RQ / 三贡献 / scope / 设计承诺 | ✅ LOCKED |
 | 3 | **实验设计** | [`04-experiment/design.md`](04-experiment/design.md) + [`nao-protocol.md`](04-experiment/nao-protocol.md) + [`task-materials.md`](04-experiment/task-materials.md) + [`differentiation-from-ccfa-top10.md`](04-experiment/differentiation-from-ccfa-top10.md) | 3 条件组间 / 分钟级 session 协议 / NAO 行为规格 / 任务卡 F1–F10 / 干预台词逐字稿 / **逐维度差异化定位（锚定 10 篇 CCF-A）** | ✅ 可执行版 |
+| 3b | **Formative co-design**（brief 第 2 步） | [`04-experiment/formative/`](04-experiment/formative/) | 招募与筛选（刻意纳入安静者/地位不对称）+ 4 场 75 分钟主持脚本 + 3 种匿名拒绝机制规格（对齐真实代码）+ 低保真原型套件 + **设计空间表骨架 + 定性编码方案 + Gate 2 标准** | ✅ 工具包就绪，待真实参与者填写 |
 | 4 | **预注册** | [`04-experiment/preregistration-draft.md`](04-experiment/preregistration-draft.md) | OSF 草案 + IRB 时间线 | 🔄 v0.1 |
 | 5 | **论文产出** | [`05-paper/paper-draft-SIMULATED.md`](05-paper/paper-draft-SIMULATED.md) + [`simulate_and_analyze.py`](05-paper/simulate_and_analyze.py) + [`data/`](05-paper/data/) | **完整 UIST 论文草稿（8 节 + 参考文献）** + 模拟数据生成/分析脚本 + 结果表 + 全部 `[SIM]` 标记 | ✅ 演练版 |
 | 6 | **系统代码** | [`src/`](src/) + [`tests/`](tests/) | 权限状态机（17 测试全绿）+ 真机 NAO 门控适配层 | ✅ 可运行 |
@@ -29,6 +30,7 @@ revocable-facilitation/
 ├── 02-venue/            # Step 2 UIST 论文结构解剖
 ├── 03-topic/            # Step 3 选题定稿（single source of truth）
 ├── 04-experiment/       # 实验设计 + OSF 预注册 + 差异化定位
+│   └── formative/       # Step 2 co-design 工具包（01 招募主持 / 02 机制规格 / 03 设计空间与编码 / 04 低保真原型）
 ├── 05-paper/            # 完整论文草稿 + 模拟数据与分析
 │   ├── paper-draft-SIMULATED.md   # 8 节完整草稿（全部结果 [SIM]）
 │   ├── simulate_and_analyze.py    # numpy-only 数据生成 + permutation test
@@ -58,6 +60,7 @@ NAO_IP=192.168.1.100 python src/nao_adapter.py   # 真机（默认 mock）
 ## 近期里程碑
 
 - [x] 2026-11-28：全流程骨架入库（精读 → 结构 → 选题 → 实验 → 论文演练）
+- [x] 2026-11-30：Step 2 formative co-design 工具包就绪（4 份材料：招募主持 / 机制规格 / 设计空间与编码 / 低保真原型）——**结果字段留空，待真实参与者**
 - [x] 2026-11-30：AttentiveSupport 复现成功（逻辑层）—— 用本地 Ling-3.0-tiny（7.9B MoE）驱动原仓库决策 prompt + 确定性门控，6 个论文情境场景 **5/6 一致**（稳定两次）；框架 oracle 验证 6/6。唯一失败场景恰是"该沉默时干预"的 attentive 判据。非严格论文级复现（缺 gpt-4o + 真 Smile）（详见 [`01-reading/06-attentive-support-reproduction-attempt.md`](01-reading/06-attentive-support-reproduction-attempt.md)）
 - [ ] 2026-12：拿到可用 LLM key 后完成 AttentiveSupport 端到端复现 + 真机 grant→challenge→restore
 - [ ] 2027-01：formative co-design 4 场 → 匿名拒绝设计空间定稿
