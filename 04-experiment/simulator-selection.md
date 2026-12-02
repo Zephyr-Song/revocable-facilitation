@@ -28,6 +28,8 @@ Supervisor asked: "any simulators would do, but please check what other papers h
 | **Ding et al. 2025** (Humanoids, head-motion imitation for active-speaker detection) | Real NAO, group conversation; code/data public | ❌ real robot |
 | **Gillet et al.** (HRI'21/'22/'25, interaction-shaping / gaze balancing participation) | Real robots in group HRI | ❌ real robot |
 | HRI gaze/navigation studies with simulation (e.g. IJSR 2024 social presence) | **Gazebo** for generating videos for online studies, paired with real-robot studies | ✅ Gazebo for videos only |
+| **Busy & Caniot 2019** (qiBullet, arXiv:1909.00779) | NAO-simulator survey paper: explicitly lists **Gazebo, V-REP, Webots, Choregraphe** as having NAO/Pepper models, notes they "lack the ability to accurately handle the physics of the model or to simulate complex environments"; also mentions a Morse-based Pepper sim "focuses on human-robot interactions and not on reliable physics" | ✅ simulator comparison, original text |
+| Our 10-paper CCF-A reading library | **No NAO simulator named in any of the 10 deep-reading reports** (grep for Webots/Gazebo/qiBullet/NAOsim/Choregraphe: zero hits; Kim 2026 explicitly stresses using a physical NAO rather than simulation) | ❌ real robots throughout |
 
 **Answer to give supervisor**: the closest methodological precedents — the brief's own AttentiveSupport baseline and the cited robot-moderated-discussion work — use a **custom Bullet simulation for the decision logic** and **real NAO robots for anything involving gaze/participants**. No existing paper in this area simulates a NAO for authority/gaze studies; simulation is used to validate decision logic, not social effects. We are not deviating from the literature by using a lightweight simulator for the logic layer.
 
@@ -57,6 +59,7 @@ Supervisor asked: "any simulators would do, but please check what other papers h
 
 ## 6. Sources
 
+- Busy & Caniot 2019, *qiBullet, a Bullet-based simulator for the Pepper and NAO robots*, arXiv:1909.00779 — **explicit simulator landscape quote** (Gazebo / V-REP / Webots / Choregraphe; none physically accurate; Morse sim HRI-focused)
 - AttentiveSupport repo README (setup, Smile/Bullet/OpenSceneGraph, Python 3.8–3.11) — `github.com/HRI-EU/AttentiveSupport`
 - Hadjiantonis et al. 2024, arXiv:2504.02123 / ROMAN 2024, DOI 10.1109/RO-MAN60168.2024.10731390 — real robot + public dataset
 - qiBullet 1.4.6 PyPI metadata (release 2022-12-30; py3-none-any; numpy + pybullet) — `pypi.org/project/qibullet`
