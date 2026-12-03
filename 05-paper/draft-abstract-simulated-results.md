@@ -8,6 +8,8 @@
 
 （方括号 = SIMULATED 占位，写作时替换为真实数据）
 
+> **一致性修正（2026-12-03）**：上面摘要里旧占位数字 `d=0.72 / d=0.58 / +14%` 与当前模拟分析脚本输出不一致。以 `data/analysis_plan.py` 对 `data/simulated_results.csv` 的实际输出为准：`freedom_to_refuse` C−A d=1.611, perm p=.0023（Holm .0069）；`unwanted_exposure` d=−0.752, p=.2370（不显著）；`coordination_cost_pct` +4.32 pp, p=.0989（Holm .1978）；两项非劣效均 PASS。修订后的结果段落应以这些数字为 `[SIM]` 占位。**关键修正**：`unwanted_exposure` 在模拟中只是方向性、不显著，不能写成 "reduced ... (p=.002)"。另：`refusal_respected_rate` 模拟值为 mean 0.963 / min 0.932，与代码保证的 100% 不符，真实事件日志必须核验。
+
 ## 二、模拟结果表（演练分析到写作的完整流程）
 
 以下表格用模拟数据预演论文 Results 节的呈现方式。
