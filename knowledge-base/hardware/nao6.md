@@ -41,4 +41,4 @@ Source: shipping-box photograph (model/designation/colour), SoftBank Robotics NA
 - Specs: `softbankrobotics.com.cn` + Génération ROBOTS / RobotShop NAO 6 datasheet mirrors (H25600).
 - SDK: `aldebaran.com/support/kb/nao6/downloads/` (pynaoqi Python 2.7 2.8.6+, Choregraphe 2.8.7+).
 - Operations: `softbankrobotics.com.cn/.../NAO_Daily_Use_en.pdf` (root/pip/2.8/URDF/ALMemory/ALVideoDevice).
-Full analysis and source-status table: `softbankrobotics-site-analysis.md`.
+Site-restricted search of `softbankrobotics.com` (no NAO 6 / H25600 found; only generic NAO in two 2020/2022 press releases): `softbankrobotics-site-analysis.md`. That report deliberately excludes the China site and other subdomains — those sources are documented in this card only.
