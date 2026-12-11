@@ -28,6 +28,14 @@
 | S8 | Simulated pilot predicts real-robot behavior | Only fallback-mode pilot run; no real NAOqi call | **needs evidence — do not claim** |
 | S9 | Refusal attempts are respected at 100% | Code enforces it (23 tests), but `simulated_results.csv` has refusal_respected_rate mean 0.963 / min 0.932 — the *simulated data* are inconsistent with the code. Real event logs must show 100%; if not, investigate. | **code supported, simulated data inconsistent — verify with real logs** |
 
+## Claims that are explicitly forbidden (prior art found 2026-12-11)
+
+| Claim | Why forbidden | Use instead |
+|---|---|---|
+| "First robot host of a murder-mystery game" | POIROT (arXiv:2603.08136, 2026): custom robot GM, 6-player murder mystery, N=67, VAD/ASR/LLM/TTS, 95–100 min | Cite POIROT and differentiate by **dependent variable** (authority/freedom vs immersion) |
+| "First to use a small trigger + large generator in HRI" | TGL proactive agents (arXiv:2605.30152, 2026) uses a 220 MiB sentinel + LLM generator; FrugalGPT/RouteLLM/HybridLLM establish routing | Describe as engineering choice, cite as precedent |
+| "Novel jubensha task" | ACL Findings 2024 has 1,115-script Jubensha dataset | Our contribution is the three matched scripts + authority protocol, not jubensha itself |
+
 ## Claims requiring the real study (currently forbidden in paper)
 
 | # | Claim | What would support it |
