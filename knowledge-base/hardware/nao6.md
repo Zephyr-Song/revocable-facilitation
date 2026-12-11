@@ -1,6 +1,6 @@
 # NAO 6 (H25600, APAC3) — capability card
 
-Source: shipping-box photograph (model/designation/colour), Maxtronics NAO6 datasheet 2025, Aldebaran NAO6 software downloads, humanoidversus.com record (2026-10). Verified 2026-12-02.
+Source: shipping-box photograph (model/designation/colour), SoftBank Robotics NAO 6 datasheet (H25600), Aldebaran NAO6 software downloads, softbankrobotics.com.cn official FAQ, humanoidversus.com record (2026-10). Verified 2026-12-02; SoftBank site analysis added 2026-12-11 in `softbankrobotics-site-analysis.md` (primary source for specs and operational constraints).
 
 ## Physical / sensing
 - 574 × 311 × 275 mm, 5.48 kg, 25 DoF.
@@ -32,5 +32,13 @@ Source: shipping-box photograph (model/designation/colour), Maxtronics NAO6 data
 
 ## Known integration risks
 1. Host Python 3.13 cannot load official `qi`; use Python 3.12 venv (`C:\Users\song\AppData\Local\Programs\Python\Python312\python.exe`) for simulator; confirm lab machine's stack (question sent to supervisor).
-2. qiBullet model is v5-era, joint names identical; safe for head/TTS validation, not for locomotion claims.
+2. qiBullet model is v5-era, joint names identical; safe for head/TTS validation, not for locomotion claims. Official V6 URDF download exists per the China-site FAQ — preferred if a URDF simulator is used.
 3. NAOqi broker port 9559; if connection fails, `smoke_test.py` fails loudly with setup hints and never silently falls back to mock for real-robot test.
+4. **V6 cannot be rooted and cannot use `sudo pip`** (official FAQ). On-robot code must be stdlib-only or pre-bundled via Choregraphe. Minimum supported image is 2.8 — verify at smoke test.
+
+## Official documentation map (2026)
+- Global `softbankrobotics.com` is now a robot integrator site — **no NAO 6 specs there**.
+- Specs: `softbankrobotics.com.cn` + Génération ROBOTS / RobotShop NAO 6 datasheet mirrors (H25600).
+- SDK: `aldebaran.com/support/kb/nao6/downloads/` (pynaoqi Python 2.7 2.8.6+, Choregraphe 2.8.7+).
+- Operations: `softbankrobotics.com.cn/.../NAO_Daily_Use_en.pdf` (root/pip/2.8/URDF/ALMemory/ALVideoDevice).
+Full analysis and source-status table: `softbankrobotics-site-analysis.md`.
