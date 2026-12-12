@@ -62,6 +62,26 @@ REPRO_BACKEND=ling python reproduce_minimal.py
 # 结果写入 reproduction_result.json
 ```
 
+## 4b. 追加实测：qwen3.5:9b（2026-12-12）
+
+Ollama 0.40.21 + qwen3.5:9b（6.55 GB，D 盘，CPU 推理，thinking 默认）跑同一套 6 场景：
+
+| 场景 | 期望 | qwen3.5:9b | Ling-3.0-tiny |
+|---|---|---|---|
+| 1 | STAY_SILENT | ✅ PASS | ❌ FAIL |
+| 2 | INTERVENE | ✅ PASS | ✅ PASS |
+| 3 | INTERVENE | ❌ FAIL（查到阻碍却不执行） | ✅ PASS |
+| 4 | INTERVENE | ✅ PASS（措辞最好） | ✅ PASS |
+| 5 | INTERVENE | ✅ PASS | ✅ PASS |
+| 6 | INTERVENE | ❌ FAIL（文本直接回答、未走 speak 工具） | ✅ PASS |
+| **总计** | | **4/6** | **5/6** |
+
+命令：`REPRO_BACKEND=ollama OLLAMA_MODEL=qwen3.5:9b python reproduce_minimal.py`（耗时约 14 分钟，写入 `reproduction_result.json`）。
+
+**解读**：9B 修好了 Ling 的核心缺陷（场景 1 的“该沉默时沉默”），但引入两个执行遗漏（场景 3/6 查到理由却没执行工具调用）；场景 6 严格按协议判 FAIL，但模型其实用文本回答了——是工具协议遵循问题，不是理解问题。**Ling 5/6 仍是最佳本地复现。**
+
+**对 RFA 架构的直接支撑**：9B 做完整 agent 循环（多轮工具决策 + 生成）在 CPU 上耗时 14 分钟/6 场景，实时对话不可用；而单独测 9B 从模板选台词只需 1.17 秒。**这从实测上验证了“规则前置 → 0.8B 哨兵判断插不插 → 9B 只生成台词”的分工是必需的**，不能让一个模型包办全部决策。论文 System Design 可引用此对比作为架构动机的经验证据。
+
 ## 5. 要达成论文级 6/6 复现，需要（任选一）
 
 1. **给一个 gpt-4o / gpt-4.1 可用的 OpenAI key**（论文原模型，最省事）。
